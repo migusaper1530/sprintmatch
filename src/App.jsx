@@ -1345,7 +1345,7 @@ export default function App() {
                     : modal.type === "invite"
                       ? STATIC_DEMO ? "Añadir integrante de ejemplo" : "Invitar al proyecto"
                       : modal.type === "formula"
-                        ? "Cómo encontramos el mejor encaje"
+                        ? "Ayuda de SprintMatch"
                         : modal.type === "explain"
                           ? "Por qué esta combinación"
                           : modal.type === "accept"
@@ -1355,7 +1355,7 @@ export default function App() {
                               : "Opciones del sprint"
           }
           onClose={() => setModal(null)}
-          wide={["team", "task"].includes(modal.type)}
+          wide={["team", "task", "formula"].includes(modal.type)}
         >
           {modal.type === "project" && (
             <ProjectForm
@@ -2010,40 +2010,152 @@ function Invite({ onGenerate, onRevoke }) {
   );
 }
 function Formula() {
+  const [page, setPage] = useState("process");
+  const pages = [
+    ["process", "Asignar tareas"],
+    ["affinity", "Afinidad y horas"],
+    ["model", "Modelo de asignación"],
+  ];
   return (
-    <div className="modal-body formula">
-      <p>
-        Buscamos una distribución conveniente para todo el equipo, respetando el
-        tiempo disponible y el máximo de tareas de cada integrante.
+    <div className="modal-body formula help-guide">
+      <p className="help-intro">
+        Distribuye las tareas de un sprint según las preferencias del equipo y
+        su tiempo disponible. Primero preparas el trabajo, después recoges las
+        evaluaciones y finalmente revisas y confirmas el reparto.
       </p>
-      <div className="weight-bar">
-        <span>60 % interés</span>
-        <span>40 % facilidad</span>
-      </div>
-      <h3>Dos respuestas, una afinidad</h3>
-      <p>
-        Evalúas interés y dificultad del 1 al 5. Invertimos la dificultad para
-        obtener facilidad y llevamos ambos valores a la misma escala.
-      </p>
-      <div className="formula-code">
-        Afinidad = 15 × (interés − 1)
-        <br /> + 10 × (5 − dificultad)
-      </div>
-      <p>
-        Por ejemplo: interés 5 y dificultad 2 dan <strong>90/100</strong>. Es
-        una puntuación de afinidad, no una probabilidad de éxito.
-      </p>
-      <h3>El esfuerzo también importa</h3>
-      <p>
-        Una tarea de 8 horas consume 8 horas de capacidad. El algoritmo maximiza
-        la afinidad total sin superar horas ni cantidad de tareas. Entre
-        soluciones óptimas, intenta reducir la mayor ocupación individual.
-      </p>
-      <p className="field-note">
-        Usamos programación entera mixta con GLPK. Si se alcanza el límite de
-        cálculo con una solución válida, se indica que su optimalidad no está
-        demostrada.
-      </p>
+      <nav className="help-nav" aria-label="Secciones de ayuda">
+        {pages.map(([key, label]) => (
+          <button key={key} id={`help-tab-${key}`} type="button"
+            aria-pressed={page === key} aria-controls="help-content"
+            onClick={() => setPage(key)}>{label}</button>
+        ))}
+      </nav>
+      <section id="help-content" className="help-content"
+        aria-labelledby={`help-tab-${page}`}>
+        {page === "process" && <>
+          <h3>Del proyecto al tablero</h3>
+          <ol className="help-steps">
+            <li><strong>Prepara el proyecto y el sprint.</strong>
+              <p>Crea un proyecto e incorpora a sus integrantes. En «Ver sprints»
+                puedes crear un sprint con objetivo y fechas.</p></li>
+            <li><strong>Registra el trabajo en «Tareas».</strong>
+              <p>Usa «Añadir tarea» para escribir título, descripción, etiquetas
+                y esfuerzo estimado en horas. Describe qué debe cumplirse para
+                considerar terminada cada tarea.</p></li>
+            <li><strong>Configura la disponibilidad en «Equipo».</strong>
+              <p>Selecciona los participantes y establece sus horas disponibles
+                y su máximo de tareas para este sprint. Una persona puede recibir
+                varias tareas dentro de ambos límites.</p></li>
+            <li><strong>Abre la encuesta.</strong>
+              <p>En «Opciones del sprint» (tres puntos), pulsa «Abrir encuesta».
+                Cada participante debe evaluar todas las tareas.</p></li>
+            <li><strong>Evalúa y entrega tus respuestas.</strong>
+              <p>En «Encuesta», califica dificultad e interés del 1 al 5.
+                Pulsa «Guardar y continuar» en cada tarea y «Guardar evaluación»
+                en la última. Después pulsa «Entregar respuestas».</p></li>
+            <li><strong>Genera la propuesta en «Asignación».</strong>
+              <p>Cuando todos hayan entregado evaluaciones vigentes, el
+                administrador pulsa «Generar asignación». El cálculo combina
+                afinidades y capacidades para repartir el sprint completo.</p></li>
+            <li><strong>Revisa y confirma la distribución.</strong>
+              <p>Selecciona una tarea para consultar su afinidad y revisa las
+                horas por integrante. «Confirmar distribución» guarda los
+                responsables e inicia el sprint.</p></li>
+            <li><strong>Actualiza el «Tablero».</strong>
+              <p>Cambia el selector de cada tarea entre Pendiente, En progreso,
+                En revisión y Terminada. El responsable y el administrador pueden
+                actualizarla. Las horas no la completan automáticamente. Cuando
+                todas estén terminadas, el administrador puede cerrar el sprint
+                desde «Opciones del sprint».</p></li>
+          </ol>
+          {STATIC_DEMO && <aside className="help-note">
+            <strong>Cómo recorrer la demostración</strong>
+            <p>«Reiniciar demo» recupera cuatro estudiantes ficticios y ocho
+              tareas con encuestas ya entregadas. Puedes comenzar en «Asignación».
+              Para mostrar la encuesta, elige un estudiante en «Ver como» antes
+              de generar el reparto. Alex es el administrador.</p>
+            <p>«Generar respuestas sintéticas» reemplaza las valoraciones de
+              todos por otras de ejemplo. Los resultados pueden cambiar.
+              Los cambios de la demo se guardan solo en este navegador.</p>
+          </aside>}
+          <p className="help-note">Si cambia el título, la descripción o el
+            esfuerzo de una tarea, debe volver a evaluarse. La aplicación bloquea
+            el cálculo mientras falten respuestas vigentes y entregadas.</p>
+        </>}
+        {page === "affinity" && <>
+          <h3>Dos respuestas se convierten en una afinidad</h3>
+          <p>El interés va de 1 (nada de interés) a 5 (mucho interés). La
+            dificultad va de 1 (muy fácil) a 5 (muy difícil). Una dificultad
+            menor aporta más puntos de facilidad.</p>
+          <div className="weight-bar"><span>60 % interés</span><span>40 % facilidad</span></div>
+          <div className="formula-code">
+            Afinidad = 15 × (interés − 1)<br />+ 10 × (5 − dificultad)
+          </div>
+          <p>El interés aporta hasta 60 puntos y la facilidad hasta 40.
+            La afinidad de cada combinación persona–tarea queda entre 0 y 100;
+            representa sus respuestas, no una probabilidad de éxito ni una
+            medición automática de sus habilidades.</p>
+          <h3>Ejemplo: Alex y el diseño del registro</h3>
+          <p>Alex declara interés 5 y dificultad 2:</p>
+          <div className="formula-code">
+            15 × (5 − 1) + 10 × (5 − 2)<br />= 60 + 30 = <strong>90 puntos</strong>
+          </div>
+          <h3>Las horas controlan la carga</h3>
+          <p>El esfuerzo es la duración estimada de una tarea; la capacidad es
+            el tiempo que puede dedicar una persona durante todo el sprint.
+            Ambos se configuran en incrementos de media hora.</p>
+          <div className="formula-code">Horas asignadas ≤ Horas disponibles</div>
+          <p>Valentina dispone de 14 horas. Una API de 8 horas y un perfil de
+            5 suman 13: esa carga cabe. Otra tarea de 4 llevaría el total a 17
+            y esa combinación se rechaza, aunque su afinidad sea alta.</p>
+          <p>El esfuerzo no multiplica la afinidad ni cambia según quién recibe
+            la tarea. Tampoco funciona como cronómetro: las tareas se marcan
+            terminadas después de comprobar lo solicitado en su descripción.</p>
+        </>}
+        {page === "model" && <>
+          <h3>Asignación con capacidad</h3>
+          <p>Para cuatro estudiantes y ocho tareas se calculan 32 afinidades:
+            una por cada combinación. El modelo decide quién recibe cada tarea
+            buscando la mayor suma de afinidades para todo el equipo.</p>
+          <p>Cada decisión es binaria: x[i,j] vale 1 si la persona i recibe la
+            tarea j, y 0 si no la recibe. A[i,j] es su afinidad.</p>
+          <div className="formula-code">Maximizar Z = Σ A[i,j] × x[i,j]</div>
+          <p>La distribución debe cumplir estas restricciones:</p>
+          <ul className="help-constraints">
+            <li>Cada tarea tiene exactamente un responsable y no se divide entre personas.</li>
+            <li>La suma de horas por persona no supera su disponibilidad.</li>
+            <li>La cantidad de tareas por persona no supera su máximo configurado.</li>
+          </ul>
+          <h3>Por qué se calcula el sprint completo</h3>
+          <p>Una persona puede tener la mayor afinidad para varias tareas y no
+            disponer de horas para todas. Elegir al mejor candidato para cada
+            tarea por separado puede producir un reparto peor o imposible.</p>
+          <p>GLPK resuelve este modelo mediante programación entera mixta.
+            Cuando demuestra la mejor afinidad total, una segunda optimización
+            intenta reducir la mayor proporción de capacidad utilizada sin
+            perder afinidad. No exige las mismas horas para todos.</p>
+          <h3>Resultado del ejemplo inicial</h3>
+          <div className="help-table-wrap">
+            <table className="help-table">
+              <caption>Datos sintéticos iniciales de Biblioteca digital</caption>
+              <thead><tr><th scope="col">Estudiante</th><th scope="col">Tareas</th><th scope="col">Horas usadas / disponibles</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Alex</th><td>2</td><td>12 / 16 h</td></tr>
+                <tr><th scope="row">Valentina</th><td>2</td><td>13 / 14 h</td></tr>
+                <tr><th scope="row">Diego</th><td>2</td><td>9 / 12 h</td></tr>
+                <tr><th scope="row">Camila</th><td>2</td><td>8 / 14 h</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Las ocho tareas suman 42 horas. Cada asignación obtiene 90 puntos:
+            afinidad total 720 y media 90/100. Estos resultados corresponden a
+            los datos iniciales; cambian si editas las entradas.</p>
+          <p className="help-note">Si no existe un reparto válido, ajusta el
+            alcance, las capacidades o los límites de tareas. Si se encuentra
+            una solución válida dentro del límite de cálculo sin demostrar que
+            sea la mejor, se indica «optimalidad no demostrada».</p>
+        </>}
+      </section>
     </div>
   );
 }

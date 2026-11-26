@@ -59,6 +59,10 @@ En Windows usa `cd` con la ruta en la que guardes la carpeta, y los mismos coman
 - Cada participante responde todas las tareas y entrega la encuesta. Las respuestas de otros integrantes permanecen privadas.
 - Cambiar alcance, título, descripción o esfuerzo exige una nueva evaluación de la tarea. Las propuestas anteriores se invalidan.
 
+## Ayuda integrada
+
+El icono **?** de la barra superior y **Cómo funciona la asignación** abren una guía con tres secciones: **Asignar tareas**, **Afinidad y horas** y **Modelo de asignación**. Incluye el recorrido desde la preparación hasta el tablero, la fórmula 60/40, ejemplos de capacidad y el resultado inicial de los cuatro estudiantes ficticios.
+
 ## Modelo de asignación
 
 ```text

@@ -3502,3 +3502,26 @@ b {
   .demo-controls label { flex: 1 1 100%; }
   .demo-controls .btn { flex: 1 1 160px; }
 }
+
+.help-guide .help-intro { color: var(--ink); font-size: 16px; }
+.help-nav { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+.help-nav button { flex: 1 1 150px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: white; font-size: 14px; font-weight: 500; }
+.help-nav button:hover { background: #f3f6fb; }
+.help-nav button[aria-pressed="true"] { color: #1743ad; border-color: #adc2f5; background: #eef3ff; }
+.help-content { color: var(--ink); font-size: 16px; overflow-wrap: anywhere; }
+.help-content > p { margin: 12px 0; }
+.help-steps { margin: 16px 0 24px; padding-left: 24px; }
+.help-steps li { padding-left: 5px; margin-bottom: 18px; line-height: 1.55; }
+.help-steps li::marker { color: var(--blue); font-weight: 600; }
+.help-steps p { margin-top: 5px; color: #465773; }
+.help-note { padding: 16px; border-left: 3px solid #2459d3; background: #f3f6fb; line-height: 1.65; }
+.help-note p { margin-top: 8px; }
+.help-constraints { padding-left: 23px; line-height: 1.65; }
+.help-constraints li { margin-bottom: 8px; }
+.help-content .weight-bar { font-size: 14px; }
+.help-table-wrap { margin: 16px 0; overflow-x: auto; }
+.help-table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+.help-table caption { text-align: left; color: #465773; padding-bottom: 10px; }
+.help-table th, .help-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.help-table thead { background: #f3f6fb; }
+.help-table tbody th { font-weight: 500; }
